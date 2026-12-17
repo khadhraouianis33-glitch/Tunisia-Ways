@@ -98,7 +98,8 @@ function exploreDestination(){closeDestination();choosePlace(currentDestination=
 function askDestination(){const place=currentDestination;closeDestination();openEnquiry('Plan a trip to '+place)}
 document.getElementById('destinationDetail').addEventListener('click',e=>{if(e.target.id==='destinationDetail')closeDestination()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDestination()});
-\nconst cards=[...document.querySelectorAll('.experience')];let activeType='All';
+
+const cards=[...document.querySelectorAll('.experience')];let activeType='All';
 function applyFilters(){const place=document.getElementById('where').value;let shown=0;cards.forEach(c=>{const okType=activeType==='All'||c.dataset.type===activeType;const okPlace=!place||c.dataset.place===place||c.dataset.type==='Transfer';c.classList.toggle('hide',!(okType&&okPlace));if(okType&&okPlace)shown++});document.getElementById('empty').style.display=shown?'none':'block'}
 document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{activeType=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));applyFilters()}));
 document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();const kind=document.getElementById('what').value;activeType=kind||'All';document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter===activeType));applyFilters();document.getElementById('experiences').scrollIntoView({behavior:'smooth'})});
