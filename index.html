@@ -75,7 +75,7 @@ footer{background:#0e2532;color:white;padding:48px 0 25px}.footgrid{display:grid
 <div class="formfield"><label for="providerContact">Email or WhatsApp *</label><input id="providerContact" required></div><div class="formfield"><label for="providerCity">Main location *</label><input id="providerCity" required placeholder="City or region"></div>
 <div class="formfield full"><label for="providerType">Service category *</label><select id="providerType" required><option value="">Choose a category</option><option>Excursions</option><option>Guided tours</option><option>Activities</option><option>Airport transfers</option><option>Private transport</option><option>Other tourism service</option></select></div>
 <div class="formfield full"><label for="providerDetails">Tell us about your services</label><textarea id="providerDetails" placeholder="What do you offer? Which languages do you speak?"></textarea></div>
-</div><button class="btn" type="submit" style="width:100%">Prepare partner application ↗</button><p class="formnote">This preview prepares an application message on your device. Provider accounts and a live partner dashboard are not connected yet.</p><div class="notice" id="partnerNotice"></div></form></div></div>
+</div><button class="btn" type="submit" style="width:100%">Submit partner application ↗</button><p class="formnote">Your application is securely submitted for review. Provider accounts and a live partner dashboard are the next development phase.</p><div class="notice" id="partnerNotice"></div></form></div></div>
 <script>
 const destinationData={
 'Tunis':{subtitle:'The capital · Culture, history and city life',description:'A lively capital where centuries of history meet modern Tunisian life. Wander through the UNESCO-listed medina, discover grand architecture and enjoy traditional cafés and markets.',tags:['Medina','Bardo Museum','Carthage','Sidi Bou Said'],highlights:'Tunis Medina and Zitouna Mosque area · Bardo Museum · Carthage archaeological sites · Sidi Bou Said village · La Marsa waterfront.',duration:'1–2 days',price:'From 110 TND per person for selected guided visits',best:'Culture, architecture, food and history',images:['https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=700&q=80','https://images.unsplash.com/photo-1562835155-7c5a6c9f2f8d?auto=format&fit=crop&w=700&q=80','https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=700&q=80']},
@@ -147,7 +147,35 @@ document.getElementById('enquiryForm').addEventListener('submit',async e=>{
   console.error('Tunisia Ways booking submission:',err);
  }finally{submit.disabled=false;submit.textContent='Submit booking request ↗';}
 });
-document.getElementById('partnerForm').addEventListener('submit',e=>{e.preventDefault();prepareMessage(['TUNISIA WAYS — PARTNER APPLICATION','Business: '+document.getElementById('businessName').value,'Contact person: '+document.getElementById('providerName').value,'Contact: '+document.getElementById('providerContact').value,'Location: '+document.getElementById('providerCity').value,'Category: '+document.getElementById('providerType').value,'Services: '+document.getElementById('providerDetails').value],'partnerNotice')});
+document.getElementById('partnerForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget, submit=form.querySelector('button[type="submit"]'), box=document.getElementById('partnerNotice');
+ const payload={
+  business_name:document.getElementById('businessName').value.trim(),
+  contact_person:document.getElementById('providerName').value.trim(),
+  contact:document.getElementById('providerContact').value.trim(),
+  city:document.getElementById('providerCity').value.trim(),
+  service_category:document.getElementById('providerType').value,
+  service_details:document.getElementById('providerDetails').value.trim()||null
+ };
+ submit.disabled=true;submit.textContent='Submitting application…';box.style.display='block';box.textContent='Sending your provider application securely…';
+ try{
+  const response=await fetch(SUPABASE_URL+'/rest/v1/partner_applications',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Prefer':'return=minimal'},
+   body:JSON.stringify(payload)
+  });
+  if(!response.ok){const detail=await response.text();throw new Error(detail||'Provider application service is not configured yet.');}
+  box.textContent='Your application has been received! Our team will review your details and contact you.';
+  const wa=document.createElement('a');wa.className='btn small';wa.style.marginTop='10px';wa.textContent='Continue on WhatsApp ↗';
+  wa.href='https://wa.me/21658063950?text='+encodeURIComponent('Hello Tunisia Ways, I submitted a provider application for '+payload.business_name+'. Please contact me about next steps.');
+  wa.target='_blank';wa.rel='noopener';box.append(wa);form.reset();
+ }catch(err){
+  box.textContent='We could not save your application yet: '+(err&&err.message?err.message:String(err))+'. You can still send it directly via WhatsApp.';
+  const lines=['TUNISIA WAYS — PARTNER APPLICATION','Business: '+payload.business_name,'Contact person: '+payload.contact_person,'Contact: '+payload.contact,'Location: '+payload.city,'Category: '+payload.service_category,'Services: '+(payload.service_details||'Not specified')];
+  const wa=document.createElement('a');wa.className='btn small';wa.textContent='Send via WhatsApp ↗';wa.href='https://wa.me/21658063950?text='+encodeURIComponent(lines.join('\\n'));wa.target='_blank';wa.rel='noopener';box.append(wa);
+ }finally{submit.disabled=false;submit.textContent='Submit partner application ↗';}
+});
 const today=new Date();document.getElementById('when').min=today.toISOString().slice(0,10);document.getElementById('guestDate').min=today.toISOString().slice(0,10);
 </script>
 </body></html>
