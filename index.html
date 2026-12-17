@@ -119,7 +119,7 @@ const SUPABASE_URL='https://cjuwmiaqlsyhnsmxwvfh.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_k1cO4ls_pmJZFNvclRQjDQ_NtQl-hXP';
 document.getElementById('enquiryForm').addEventListener('submit',async e=>{
  e.preventDefault();
- const submit=e.currentTarget.querySelector('button[type="submit"]');
+ const form=e.currentTarget, submit=form.querySelector('button[type="submit"]');
  const box=document.getElementById('enquiryNotice');
  const payload={
   guest_name:document.getElementById('guestName').value.trim(),
@@ -134,7 +134,7 @@ document.getElementById('enquiryForm').addEventListener('submit',async e=>{
  try{
   const response=await fetch(SUPABASE_URL+'/rest/v1/bookings',{
    method:'POST',
-   headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Prefer':'return=minimal'},
+   headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Prefer':'return=minimal'},
    body:JSON.stringify(payload)
   });
   if(!response.ok){const detail=await response.text();throw new Error(detail||'Booking service is not configured yet.');}
@@ -143,7 +143,7 @@ document.getElementById('enquiryForm').addEventListener('submit',async e=>{
   const wa=document.createElement('a');wa.className='btn small';wa.style.marginTop='10px';wa.textContent='Continue on WhatsApp ↗';
   wa.href='https://wa.me/21658063950?text='+encodeURIComponent('Hello Tunisia Ways, I just submitted a booking request for '+payload.service+'. Please contact me about confirmation.');
   wa.target='_blank';wa.rel='noopener';box.append(wa);
-  e.currentTarget.reset();
+  form.reset();
  }catch(err){
   box.textContent='Booking error: '+(err&&err.message?err.message:String(err))+'. Please screenshot this message so we can fix it.';
   const msg=['TUNISIA WAYS — TRIP ENQUIRY','Name: '+payload.guest_name,'Contact: '+payload.contact,'Preferred date: '+(payload.preferred_date||'Not specified'),'Travellers: '+payload.traveller_count,'Service: '+payload.service,'Details: '+(payload.notes||'None')].join('\\n');
@@ -166,7 +166,7 @@ document.getElementById('partnerForm').addEventListener('submit',async e=>{
  try{
   const response=await fetch(SUPABASE_URL+'/rest/v1/partner_applications',{
    method:'POST',
-   headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Prefer':'return=minimal'},
+   headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Prefer':'return=minimal'},
    body:JSON.stringify(payload)
   });
   if(!response.ok){const detail=await response.text();throw new Error(detail||'Provider application service is not configured yet.');}
