@@ -69,7 +69,7 @@ footer{background:#0e2532;color:white;padding:48px 0 25px}.footgrid{display:grid
 <div class="formfield"><label for="guestName">Full name *</label><input id="guestName" required autocomplete="name" placeholder="Your name"></div><div class="formfield"><label for="guestContact">Email or WhatsApp *</label><input id="guestContact" required placeholder="How can we reach you?"></div>
 <div class="formfield"><label for="guestDate">Preferred date</label><input id="guestDate" type="date"></div><div class="formfield"><label for="guestCount">Number of travellers</label><select id="guestCount"><option>1</option><option>2</option><option>3–5</option><option>6–10</option><option>11–20</option><option>More than 20</option></select></div>
 <div class="formfield full"><label for="guestService">Experience or service *</label><input id="guestService" required placeholder="Tour, excursion, transfer..."></div><div class="formfield full"><label for="guestNotes">Additional details</label><textarea id="guestNotes" placeholder="Hotel, pickup point, interests or questions"></textarea></div>
-</div><button class="btn" type="submit" style="width:100%;margin-top:8px">Prepare my enquiry ↗</button><p class="formnote">This preview prepares an enquiry message on your device; it does not transmit or store personal data. A connected booking service is required to receive requests centrally.</p><div class="notice" id="enquiryNotice"></div></form></div></div>
+</div><button class="btn" type="submit" style="width:100%;margin-top:8px">Submit booking request ↗</button><p class="formnote">Your request will be sent securely to Tunisia Ways. Submission is a booking request, not a confirmed reservation; availability and final price will be confirmed with you.</p><div class="notice" id="enquiryNotice"></div></form></div></div>
 <div class="modal" id="partnerModal" role="dialog" aria-modal="true" aria-labelledby="partnerTitle"><div class="modalbox"><div class="modalhead"><div><div class="kicker">Provider registration</div><h2 id="partnerTitle">Join our local network</h2></div><button class="x" onclick="closeModal('partnerModal')" aria-label="Close">×</button></div><form id="partnerForm"><div class="formgrid">
 <div class="formfield"><label for="businessName">Business / provider name *</label><input id="businessName" required></div><div class="formfield"><label for="providerName">Contact person *</label><input id="providerName" required></div>
 <div class="formfield"><label for="providerContact">Email or WhatsApp *</label><input id="providerContact" required></div><div class="formfield"><label for="providerCity">Main location *</label><input id="providerCity" required placeholder="City or region"></div>
@@ -108,7 +108,45 @@ function openPartner(){document.getElementById('partnerNotice').style.display='n
 function closeModal(id){document.getElementById(id).classList.remove('open')}
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
 function prepareMessage(lines,noticeId){const msg=lines.join('\n');const box=document.getElementById(noticeId);box.style.display='block';box.innerHTML='Your message is ready. Choose how to share it:';const wa=document.createElement('a');wa.className='btn small';wa.textContent='Send via WhatsApp ↗';wa.href='https://wa.me/21658063950?text='+encodeURIComponent(msg);wa.target='_blank';wa.rel='noopener';box.append(wa);const copy=document.createElement('button');copy.className='btn small';copy.type='button';copy.textContent='Copy message';copy.onclick=async()=>{try{await navigator.clipboard.writeText(msg);copy.textContent='Copied ✓'}catch(e){const t=document.createElement('textarea');t.value=msg;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();copy.textContent='Copied ✓'}};const email=document.createElement('a');email.className='btn small outline';email.style.marginLeft='8px';email.textContent='Open email draft';email.href='mailto:?subject='+encodeURIComponent('Tunisia Ways enquiry')+'&body='+encodeURIComponent(msg);box.append(copy,email)}
-document.getElementById('enquiryForm').addEventListener('submit',e=>{e.preventDefault();prepareMessage(['TUNISIA WAYS — TRIP ENQUIRY','Name: '+guestName.value,'Contact: '+guestContact.value,'Preferred date: '+guestDate.value,'Travellers: '+guestCount.value,'Service: '+guestService.value,'Details: '+guestNotes.value],'enquiryNotice')});
+// Supabase public client configuration. The publishable key is intended for browser use;
+// database Row Level Security is defined in /supabase/schema.sql.
+const SUPABASE_URL='https://cjuwmiaqlsyhnsmxwvfh.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_k1cO4ls_pmJZFNvclRQjDQ_NtQl-hXP';
+document.getElementById('enquiryForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const submit=e.currentTarget.querySelector('button[type="submit"]');
+ const box=document.getElementById('enquiryNotice');
+ const payload={
+  guest_name:guestName.value.trim(),
+  contact:guestContact.value.trim(),
+  preferred_date:guestDate.value||null,
+  traveller_count:guestCount.value,
+  service:guestService.value.trim(),
+  notes:guestNotes.value.trim()||null
+ };
+ submit.disabled=true;submit.textContent='Sending request…';
+ box.style.display='block';box.textContent='Securely submitting your request…';
+ try{
+  const response=await fetch(SUPABASE_URL+'/rest/v1/bookings',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Prefer':'return=representation'},
+   body:JSON.stringify(payload)
+  });
+  if(!response.ok){const detail=await response.text();throw new Error(detail||'Booking service is not configured yet.');}
+  const rows=await response.json();
+  const ref=rows&&rows[0]&&rows[0].id?rows[0].id:'received';
+  box.textContent='Your request has been received! Reference: '+ref+'. Tunisia Ways will contact you to confirm availability and the final price.';
+  const wa=document.createElement('a');wa.className='btn small';wa.style.marginTop='10px';wa.textContent='Continue on WhatsApp ↗';
+  wa.href='https://wa.me/21658063950?text='+encodeURIComponent('Hello Tunisia Ways, I just submitted booking request '+ref+' for '+payload.service+'. Please contact me about confirmation.');
+  wa.target='_blank';wa.rel='noopener';box.append(wa);
+  e.currentTarget.reset();
+ }catch(err){
+  box.textContent='We could not save your request yet. You can still send it directly via WhatsApp: ';
+  const msg=['TUNISIA WAYS — TRIP ENQUIRY','Name: '+payload.guest_name,'Contact: '+payload.contact,'Preferred date: '+(payload.preferred_date||'Not specified'),'Travellers: '+payload.traveller_count,'Service: '+payload.service,'Details: '+(payload.notes||'None')].join('\\n');
+  const wa=document.createElement('a');wa.className='btn small';wa.textContent='Send via WhatsApp ↗';wa.href='https://wa.me/21658063950?text='+encodeURIComponent(msg);wa.target='_blank';wa.rel='noopener';box.append(wa);
+  console.error('Tunisia Ways booking submission:',err);
+ }finally{submit.disabled=false;submit.textContent='Submit booking request ↗';}
+});
 document.getElementById('partnerForm').addEventListener('submit',e=>{e.preventDefault();prepareMessage(['TUNISIA WAYS — PARTNER APPLICATION','Business: '+businessName.value,'Contact person: '+providerName.value,'Contact: '+providerContact.value,'Location: '+providerCity.value,'Category: '+providerType.value,'Services: '+providerDetails.value],'partnerNotice')});
 const today=new Date();document.getElementById('when').min=today.toISOString().slice(0,10);document.getElementById('guestDate').min=today.toISOString().slice(0,10);
 </script>
