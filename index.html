@@ -249,10 +249,9 @@ date.min=$('guestDate').min;form.addEventListener('input',render);form.addEventL
   const status=controls.querySelector('.hero-slide-status');
   const credit=hero.querySelector('.hero-credit');
   const toggle=controls.querySelector('[data-hero-action="toggle"]');
-  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
   const assets=new Map();
-  const period=6000;
-  let active=0,index=0,wanted=0,serial=0,timer=null,rotating=!reduce.matches;
+  const period=4500;
+  let active=0,index=0,wanted=0,serial=0,timer=null,rotating=true;
   function getImage(n){
     if(assets.has(n))return assets.get(n);
     const task=new Promise(resolve=>{
@@ -301,10 +300,10 @@ date.min=$('guestDate').min;form.addEventListener('input',render);form.addEventL
   controls.querySelector('[data-hero-action="previous"]').addEventListener('click',()=>show(wanted-1,true));
   controls.querySelector('[data-hero-action="next"]').addEventListener('click',()=>show(wanted+1,true));
   toggle.addEventListener('click',()=>{rotating=!rotating;updateToggle();});
-  reduce.addEventListener?.('change',event=>{if(event.matches){rotating=false;updateToggle();}});
   document.addEventListener('visibilitychange',schedule);
   controls.hidden=false;
   updateToggle();
+  window.addEventListener('load',()=>getImage(1),{once:true});
 })([["sidi-coast","Sidi Bou Said",65],["sousse","Ribat of Sousse",50],["el-jem","El Jem Amphitheatre",50],["tunis","Medina of Tunis",50],["kairouan","Great Mosque of Kairouan",50],["tozeur","Chebika Oasis, Tozeur",50],["douz","Sahara near Douz",50],["djerba-modern","Houmt Souk, Djerba",50],["mahdia","Old harbour of Mahdia",50],["monastir","Ribat of Monastir",50],["kantaoui","Port El Kantaoui",50],["bizerte","Old harbour of Bizerte",50]]);
 </script>
 </body></html>
