@@ -129,15 +129,14 @@ document.getElementById('enquiryForm').addEventListener('submit',async e=>{
  try{
   const response=await fetch(SUPABASE_URL+'/rest/v1/bookings',{
    method:'POST',
-   headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Prefer':'return=representation'},
+   headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Prefer':'return=minimal'},
    body:JSON.stringify(payload)
   });
   if(!response.ok){const detail=await response.text();throw new Error(detail||'Booking service is not configured yet.');}
-  const rows=await response.json();
-  const ref=rows&&rows[0]&&rows[0].id?rows[0].id:'received';
-  box.textContent='Your request has been received! Reference: '+ref+'. Tunisia Ways will contact you to confirm availability and the final price.';
+  const ref='received';
+  box.textContent='Your request has been received! Tunisia Ways will contact you to confirm availability and the final price.';
   const wa=document.createElement('a');wa.className='btn small';wa.style.marginTop='10px';wa.textContent='Continue on WhatsApp ↗';
-  wa.href='https://wa.me/21658063950?text='+encodeURIComponent('Hello Tunisia Ways, I just submitted booking request '+ref+' for '+payload.service+'. Please contact me about confirmation.');
+  wa.href='https://wa.me/21658063950?text='+encodeURIComponent('Hello Tunisia Ways, I just submitted a booking request for '+payload.service+'. Please contact me about confirmation.');
   wa.target='_blank';wa.rel='noopener';box.append(wa);
   e.currentTarget.reset();
  }catch(err){
