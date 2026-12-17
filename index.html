@@ -141,7 +141,7 @@ document.getElementById('enquiryForm').addEventListener('submit',async e=>{
   wa.target='_blank';wa.rel='noopener';box.append(wa);
   e.currentTarget.reset();
  }catch(err){
-  box.textContent='We could not save your request yet. You can still send it directly via WhatsApp: ';
+  box.textContent='Booking error: '+(err&&err.message?err.message:String(err))+'. Please screenshot this message so we can fix it.';
   const msg=['TUNISIA WAYS — TRIP ENQUIRY','Name: '+payload.guest_name,'Contact: '+payload.contact,'Preferred date: '+(payload.preferred_date||'Not specified'),'Travellers: '+payload.traveller_count,'Service: '+payload.service,'Details: '+(payload.notes||'None')].join('\\n');
   const wa=document.createElement('a');wa.className='btn small';wa.textContent='Send via WhatsApp ↗';wa.href='https://wa.me/21658063950?text='+encodeURIComponent(msg);wa.target='_blank';wa.rel='noopener';box.append(wa);
   console.error('Tunisia Ways booking submission:',err);
