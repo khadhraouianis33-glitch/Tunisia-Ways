@@ -117,12 +117,12 @@ document.getElementById('enquiryForm').addEventListener('submit',async e=>{
  const submit=e.currentTarget.querySelector('button[type="submit"]');
  const box=document.getElementById('enquiryNotice');
  const payload={
-  guest_name:guestName.value.trim(),
-  contact:guestContact.value.trim(),
-  preferred_date:guestDate.value||null,
-  traveller_count:guestCount.value,
-  service:guestService.value.trim(),
-  notes:guestNotes.value.trim()||null
+  guest_name:document.getElementById('guestName').value.trim(),
+  contact:document.getElementById('guestContact').value.trim(),
+  preferred_date:document.getElementById('guestDate').value||null,
+  traveller_count:document.getElementById('guestCount').value,
+  service:document.getElementById('guestService').value.trim(),
+  notes:document.getElementById('guestNotes').value.trim()||null
  };
  submit.disabled=true;submit.textContent='Sending request…';
  box.style.display='block';box.textContent='Securely submitting your request…';
@@ -146,7 +146,7 @@ document.getElementById('enquiryForm').addEventListener('submit',async e=>{
   console.error('Tunisia Ways booking submission:',err);
  }finally{submit.disabled=false;submit.textContent='Submit booking request ↗';}
 });
-document.getElementById('partnerForm').addEventListener('submit',e=>{e.preventDefault();prepareMessage(['TUNISIA WAYS — PARTNER APPLICATION','Business: '+businessName.value,'Contact person: '+providerName.value,'Contact: '+providerContact.value,'Location: '+providerCity.value,'Category: '+providerType.value,'Services: '+providerDetails.value],'partnerNotice')});
+document.getElementById('partnerForm').addEventListener('submit',e=>{e.preventDefault();prepareMessage(['TUNISIA WAYS — PARTNER APPLICATION','Business: '+document.getElementById('businessName').value,'Contact person: '+document.getElementById('providerName').value,'Contact: '+document.getElementById('providerContact').value,'Location: '+document.getElementById('providerCity').value,'Category: '+document.getElementById('providerType').value,'Services: '+document.getElementById('providerDetails').value],'partnerNotice')});
 const today=new Date();document.getElementById('when').min=today.toISOString().slice(0,10);document.getElementById('guestDate').min=today.toISOString().slice(0,10);
 </script>
 </body></html>
